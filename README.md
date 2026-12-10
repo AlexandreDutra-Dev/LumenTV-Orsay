@@ -16,9 +16,10 @@ podem funcionar, mas não foram testadas.
 ## O que ele faz
 
 - **Canais por categoria**, com logo, número e as categorias **Favoritos** e **Recentes**.
-- **Versões do mesmo canal juntas**: "ESPN 2", "ESPN 2 HD" e "ESPN 2 FHD" viram uma entrada só. O app
-  tenta primeiro a de melhor qualidade, passa para a próxima se uma não abrir e lembra a que funcionou.
-- **Selo de qualidade** (FULL HD, HD, SD) medido de verdade no vídeo, e não pelo nome.
+- **Versões do mesmo canal juntas**: quando a lista repete um canal com o mesmo nome, ou só mudando
+  a marca de qualidade (como "SBT", "SBT HD" e "SBT FHD"), ele aparece uma vez só. O app tenta primeiro
+  a versão de melhor qualidade, passa para a próxima se uma não abrir e lembra a que funcionou.
+- **Selo de qualidade** (FULL HD, HD) medido no próprio vídeo, e não pelo nome.
 - **Guia de programação** no banner: o programa de agora, quanto falta, a barra de progresso e o
   próximo. Ele vem do site meuguia.tv e de arquivos XMLTV gratuitos, e cobre canais brasileiros.
 - **Busca** pelo nome do canal.
@@ -31,14 +32,14 @@ podem funcionar, mas não foram testadas.
 
 > [!WARNING]
 > **Alguns canais não vão abrir por causa do codec.** As TVs Samsung de 2013 só tocam vídeo em
-> **H.264**. Canais transmitidos em **H.265 (HEVC)**, comum em versões "FHD", "4K" ou "H.265" das
-> listas, **não funcionam nessa TV**, e nem o app nem a ponte conseguem converter. Quando isso
-> acontece, o app avisa "Este canal só tem transmissão em H.265" e, se o canal tiver outra versão
-> na lista, tenta ela sozinho.
+> **H.264**. Canais transmitidos em **H.265 (HEVC)** **não funcionam nessa TV**, e nem o app nem a
+> ponte conseguem converter. O nome do canal na lista nem sempre avisa o formato: a ponte confere o
+> vídeo antes de tocar. Quando o canal é H.265, o app avisa "Este canal só tem transmissão em H.265"
+> e, se o canal tiver outra versão na lista, tenta ela sozinho.
 >
 > Na prática, a maioria dos canais é H.264 e abre normalmente. Num teste com 90 canais da lista do
-> projeto Lista IPTV (dezembro de 2026), 80 abriram, 2 eram H.265 e 8 estavam fora do ar. Se um canal importante para você só
-> existe em H.265, procure uma lista que tenha uma versão H.264 dele.
+> projeto Lista IPTV (dezembro de 2026), 80 abriram, 2 eram H.265 (um dos "GE TV" e o "L!ke") e 8
+> estavam fora do ar.
 
 ## Antes de começar: o computador é a "ponte"
 
@@ -211,14 +212,19 @@ O app abre na tela **Canais**: categorias à esquerda e canais à direita.
 | 0–9 | pula para o canal | troca para o canal digitado |
 | PRE-CH | volta ao vídeo | canal anterior |
 
-O banner mostra o número do canal, o selo de qualidade, a versão que está tocando (por exemplo
-"versão FHD · 1080p") e, quando o canal tem guia, o programa de agora e o próximo.
+O banner mostra o número do canal, o selo de qualidade e a resolução medida (por exemplo
+FULL HD e "1080p") e, quando o canal tem guia, o programa de agora e o próximo.
 
 ### Sobre a lista de canais
 
 - `group-title` vira a **categoria** do app.
-- As versões são juntadas pelo **nome**: o app ignora `FHD`, `FULL HD`, `HD`, `SD`, `4K`, `H.265`,
-  `¹ ² ³`, `*` e `- Fonte 2` ao comparar. Por isso "ESPN 2 HD ²" e "ESPN 2 FHD" ficam juntos.
+- As versões são juntadas pelo **nome**, dentro da mesma categoria. Nomes iguais viram uma entrada
+  só, e o app também ignora as marcas `FHD`, `FULL HD`, `HD`, `SD`, `4K`, `H.265`, `¹ ² ³`, `*` e
+  `- Fonte 2`. Por isso "SBT", "SBT HD" e "SBT FHD" ficam juntos.
+- Na lista do Lista IPTV, a maioria dos canais aparece uma vez só, e as versões costumam ter um número
+  no fim ("Record News 1", "RECORD NEWS 2") ou a resolução entre parênteses ("CNN Brasil (1080p)").
+  Essas versões aparecem **separadas** no app, com o nome do jeito que está na lista, porque o número
+  às vezes faz parte do nome do canal ("ESPN 2", "Premiere 3").
 - Para canais sem `tvg-logo`, a ponte procura no arquivo `logos-canais.json` (nome do canal →
   endereço da imagem), que você pode editar.
 - **Para trocar ou atualizar a lista**, basta substituir o arquivo `.m3u` na pasta (veja
