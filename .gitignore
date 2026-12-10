@@ -17,3 +17,6 @@ teste/
 no-servidor-lumen/
 capturas-2.1/
 node_modules/
+
+# Miniaturas dos logos (a ponte refaz sozinha)
+logos-cache/

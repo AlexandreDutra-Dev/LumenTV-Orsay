@@ -139,9 +139,11 @@ var Lumen = {
   // guarda a versão que funcionou para abrir direto nela da próxima vez.
   ACC: { 'Á': 'A', 'À': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'É': 'E', 'È': 'E', 'Ê': 'E', 'Í': 'I', 'Ó': 'O', 'Ô': 'O', 'Õ': 'O', 'Ö': 'O', 'Ú': 'U', 'Ü': 'U', 'Ç': 'C' },
 
-  // Nome sem a marca de qualidade: "ESPN 2 FHD H.265" -> "ESPN 2"
+  // Nome sem a marca de qualidade: "ESPN 2 FHD H.265" -> "ESPN 2", "CNN Brasil (1080p)" -> "CNN Brasil",
+  // "RTP 1 (720p) [Not 24/7]" -> "RTP 1". Outros parênteses ficam: "TV Brusque (SC)".
   label: function (name) {
     var s = String(name || '').replace(/[¹²³⁰-⁹*]+/g, ' ')
+      .replace(/\(\s*\d{3,4}\s*[pPiI]\s*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/ˢᴰ|ᴴᴰ/g, ' ')
       .replace(/\s+-\s+FONTE\s*\d+\s*$/i, '')
       .replace(/(^|\s)(FULL\s*HD|FHD|HD|SD|UHD|4K|H\.?26[45]|HEVC)(?=\s|$)/gi, ' ')
       .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
@@ -158,7 +160,10 @@ var Lumen = {
 
   // Qualidade pelo nome (palpite, até a ponte medir de verdade)
   rank: function (name) {
-    var n = String(name || '').replace(/[¹²³⁰-⁹*]+/g, ' ');
+    var n = String(name || '').replace(/[¹²³⁰-⁹*]+/g, ' '), p = /\(\s*(\d{3,4})\s*[pi]\s*\)/i.exec(n);
+    if (p) return Math.min(+p[1], 1080);   // "(720p)" na lista do Lista IPTV
+    if (/ᴴᴰ/.test(n)) return 720;
+    if (/ˢᴰ/.test(n)) return 360;
     if (/(^|\s)(FHD|FULL\s*HD|UHD|4K)(\s|$)/i.test(n)) return 1080;
     if (/(^|\s)HD(\s|$)/i.test(n)) return 720;
     if (/(^|\s)SD(\s|$)/i.test(n)) return 360;
@@ -242,7 +247,7 @@ var Lumen = {
   },
 
   // Selo de qualidade: a melhor altura já medida pela ponte entre as versões do canal (0 = sem medida)
-  medidas: null, medidasAt: 0,
+  medidas: null, medidasAt: 0, medidasVer: 0,
   loadQuality: function (cb) {
     var self = this, now = new Date().getTime();
     var fim = function () { if (cb) cb(); };
@@ -251,7 +256,7 @@ var Lumen = {
     this.allChannels(function (idx) {
       self.ensureGroups(idx);
       httpGet(Vod.bridge() + '/qualidade', function (err, txt) {
-        try { self.medidas = JSON.parse(txt); } catch (e) {}
+        try { self.medidas = JSON.parse(txt); self.medidasVer++; } catch (e) {}
         fim();
       });
     });

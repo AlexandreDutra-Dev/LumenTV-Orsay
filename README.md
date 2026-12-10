@@ -219,14 +219,22 @@ FULL HD e "1080p") e, quando o canal tem guia, o programa de agora e o próximo.
 
 - `group-title` vira a **categoria** do app.
 - As versões são juntadas pelo **nome**, dentro da mesma categoria. Nomes iguais viram uma entrada
-  só, e o app também ignora as marcas `FHD`, `FULL HD`, `HD`, `SD`, `4K`, `H.265`, `¹ ² ³`, `*` e
-  `- Fonte 2`. Por isso "SBT", "SBT HD" e "SBT FHD" ficam juntos.
-- Na lista do Lista IPTV, a maioria dos canais aparece uma vez só, e as versões costumam ter um número
-  no fim ("Record News 1", "RECORD NEWS 2") ou a resolução entre parênteses ("CNN Brasil (1080p)").
-  Essas versões aparecem **separadas** no app, com o nome do jeito que está na lista, porque o número
-  às vezes faz parte do nome do canal ("ESPN 2", "Premiere 3").
+  só, e o app também ignora as marcas de qualidade e de situação: `FHD`, `FULL HD`, `HD`, `SD`, `4K`,
+  `H.265`, a resolução entre parênteses (`(720p)`, `(1080i)`), os avisos entre colchetes
+  (`[Not 24/7]`, `[Geo-blocked]`), `¹ ² ³`, `*` e `- Fonte 2`. Por isso "SBT", "SBT HD" e "SBT FHD"
+  ficam juntos, assim como "Trace Brazuca HD (1080p)" e "Trace Brazuca". Na TV, o nome aparece sem
+  essas marcas.
+- A resolução escrita no nome, como "(1080p)", serve de palpite para tentar primeiro a melhor versão,
+  até a ponte medir o vídeo de verdade.
+- Versões com **número no fim** ("Record News 1", "RECORD NEWS 2") continuam **separadas**, porque o
+  número às vezes faz parte do nome do canal ("ESPN 2", "Premiere 3").
 - Para canais sem `tvg-logo`, a ponte procura no arquivo `logos-canais.json` (nome do canal →
   endereço da imagem), que você pode editar.
+- **Logos:** a ponte entrega à TV uma miniatura de cada logo (até 160×90), porque algumas listas trazem
+  logos enormes (1920×1080 ou mais) que deixam a navegação da TV lenta. Os logos PNG são diminuídos
+  pela própria ponte; os outros formatos passam pelo [wsrv.nl](https://wsrv.nl), um serviço gratuito
+  de imagens. As miniaturas ficam guardadas na pasta `logos-cache`. Na primeira vez, os logos podem
+  demorar alguns segundos para aparecer. Logos fora do ar, ou grandes demais sem miniatura, não aparecem.
 - **Para trocar ou atualizar a lista**, basta substituir o arquivo `.m3u` na pasta (veja
   [Atualizar a lista](#atualizar-a-lista)). A ponte percebe sozinha e a TV não precisa ser
   reinstalada; basta fechar e abrir o app.
@@ -306,7 +314,7 @@ Daí em diante, o PC só precisa ser ligado para instalar ou atualizar o app na 
 | `logos-canais.json` | Logos para canais que não têm `tvg-logo` na lista |
 | `exemplos/` | Exemplo de `config.json` e do serviço para a ponte sempre ligada no Linux |
 
-A ponte cria sozinha o `config.json`, a pasta `pendrive\` e os arquivos `guia-cache.json`,
+A ponte cria sozinha o `config.json`, as pastas `pendrive\` e `logos-cache\` e os arquivos `guia-cache.json`,
 `codecs-canais.json` e `medidas-canais.json`. A lista `.m3u` não vem no projeto: ela é baixada do
 projeto Lista IPTV, que a mantém atualizada.
 
@@ -314,3 +322,4 @@ projeto Lista IPTV, que a mantém atualizada.
 
 - Lista de canais: projeto [Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV), de Lu-a-png.
 - Guia de programação: [meuguia.tv](https://meuguia.tv) e [epg.pw](https://epg.pw).
+- Miniaturas de logos que não são PNG: [wsrv.nl](https://wsrv.nl).

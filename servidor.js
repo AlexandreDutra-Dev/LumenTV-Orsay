@@ -18,7 +18,7 @@ require('dns').setDefaultResultOrder('ipv4first');
 const ROOT = __dirname;
 const APP_DIR = path.join(ROOT, 'app-tv');
 const CONFIG_FILE = process.env.CONFIG || path.join(ROOT, 'config.json');
-const VERSAO = '3.2';
+const VERSAO = '3.4';
 // Nome interno muda a cada versão: a TV instala como app novo e não reaproveita arquivo antigo
 const WIDGET_ID = 'LumenTV' + VERSAO.replace(/\D/g, '');
 
@@ -639,6 +639,155 @@ async function image(res, target) {
   res.end(hit.data);
 }
 
+// Logos de canal em miniatura (até 160x90). Algumas listas trazem logos de 1920x1080 ou maiores,
+// e a TV de 2013 fica lenta (pula canais) abrindo essas imagens. Logo PNG: a própria ponte diminui
+// (miniPng, abaixo). Outros formatos (JPEG etc.): o wsrv.nl, um serviço gratuito de redimensionar
+// imagens. A miniatura é feita uma vez por logo e fica guardada em logos-cache/. Sem miniatura, o
+// logo original só é usado se já for pequeno; senão o canal fica sem logo.
+const LOGOS_DIR = path.join(ROOT, 'logos-cache');
+const LOGO_MAX_W = 160, LOGO_MAX_H = 90;
+const logoFalhou = new Map(), logoBuscando = new Map();
+function dimensoes(b) {
+  try {
+    if (b[0] === 0x89 && b[1] === 0x50) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b.slice(0, 3).toString() === 'GIF') return [b.readUInt16LE(6), b.readUInt16LE(8)];
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < b.length && b[i] === 0xff) {
+        const m = b[i + 1], l = b.readUInt16BE(i + 2);
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+        i += 2 + l;
+      }
+    }
+  } catch (e) { /* cabeçalho estranho */ }
+  return null;
+}
+async function baixarImagem(u, timeout) {
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'follow', signal: AbortSignal.timeout(timeout) });
+  const type = (r.headers.get('content-type') || '').split(';')[0];
+  if (!r.ok || !/^image\//i.test(type)) throw new Error('HTTP ' + r.status);
+  const data = Buffer.from(await r.arrayBuffer());
+  if (data.length > 15 * 1024 * 1024) throw new Error('grande demais');
+  return { type, data };
+}
+// ---- PNG: lê, diminui (média da área, sem bordas escuras no transparente) e grava de novo ----
+function crc32(buf) {
+  let c, crc = 0xffffffff;
+  for (let n = 0; n < buf.length; n++) {
+    c = (crc ^ buf[n]) & 0xff;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crc = (crc >>> 8) ^ c;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function chunkPng(tipo, dados) {
+  const t = Buffer.from(tipo, 'ascii'), len = Buffer.alloc(4), crc = Buffer.alloc(4);
+  len.writeUInt32BE(dados.length); crc.writeUInt32BE(crc32(Buffer.concat([t, dados])));
+  return Buffer.concat([len, t, dados, crc]);
+}
+function miniPng(b, maxW, maxH) {
+  if (!(b[0] === 0x89 && b.slice(1, 4).toString() === 'PNG')) return null;
+  let i = 8, w = 0, h = 0, depth = 0, tipo = 0, entrelacado = 0, pal = null, trns = null;
+  const idat = [];
+  while (i + 8 <= b.length) {
+    const len = b.readUInt32BE(i), t = b.slice(i + 4, i + 8).toString('ascii'), d = b.slice(i + 8, i + 8 + len);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; tipo = d[9]; entrelacado = d[12]; }
+    else if (t === 'PLTE') pal = d;
+    else if (t === 'tRNS') trns = d;
+    else if (t === 'IDAT') idat.push(d);
+    else if (t === 'IEND') break;
+    i += 12 + len;
+  }
+  const canais = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[tipo];
+  if (!w || !h || !canais || entrelacado || w * h > 26e6 || (tipo === 3 && !pal)) return null;
+  const bpp = Math.max(1, (canais * depth) >> 3), linha = Math.ceil(w * canais * depth / 8);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  if (raw.length < (linha + 1) * h) return null;
+  const esc = Math.min(1, maxW / w, maxH / h), W = Math.max(1, Math.round(w * esc)), H = Math.max(1, Math.round(h * esc));
+  const soma = new Float64Array(W * H * 4), peso = new Float64Array(W * H);
+  let ant = Buffer.alloc(linha), cur = Buffer.alloc(linha);
+  const maxv = (1 << depth) - 1, a1 = depth === 16 ? 2 : 1;
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (linha + 1)], o = y * (linha + 1) + 1;
+    for (let x = 0; x < linha; x++) {
+      const v = raw[o + x], a = x >= bpp ? cur[x - bpp] : 0, c = x >= bpp ? ant[x - bpp] : 0, u = ant[x];
+      let p;
+      if (f === 0) p = v; else if (f === 1) p = v + a; else if (f === 2) p = v + u; else if (f === 3) p = v + ((a + u) >> 1);
+      else if (f === 4) { const pp = a + u - c, pa = Math.abs(pp - a), pb = Math.abs(pp - u), pc = Math.abs(pp - c); p = v + (pa <= pb && pa <= pc ? a : pb <= pc ? u : c); }
+      else return null;
+      cur[x] = p & 0xff;
+    }
+    const ty = Math.min(H - 1, Math.floor(y * H / h));
+    for (let x = 0; x < w; x++) {
+      let r, g, bl, al = 255;
+      if (depth < 8) {
+        const bit = x * depth, v = (cur[bit >> 3] >> (8 - depth - (bit & 7))) & maxv;
+        if (tipo === 3) { r = pal[v * 3]; g = pal[v * 3 + 1]; bl = pal[v * 3 + 2]; al = trns && v < trns.length ? trns[v] : 255; }
+        else { r = g = bl = Math.round(v * 255 / maxv); if (trns && trns.length >= 2 && v === trns.readUInt16BE(0)) al = 0; }
+      } else {
+        const k = x * canais * a1, s = (n) => cur[k + n * a1];
+        if (tipo === 3) { const v = cur[x]; r = pal[v * 3]; g = pal[v * 3 + 1]; bl = pal[v * 3 + 2]; al = trns && v < trns.length ? trns[v] : 255; }
+        else if (tipo === 0) { r = g = bl = s(0); if (trns && trns.length >= 2 && depth === 8 && s(0) === trns.readUInt16BE(0)) al = 0; }
+        else if (tipo === 4) { r = g = bl = s(0); al = s(1); }
+        else if (tipo === 2) { r = s(0); g = s(1); bl = s(2); if (trns && trns.length >= 6 && depth === 8 && r === trns.readUInt16BE(0) && g === trns.readUInt16BE(2) && bl === trns.readUInt16BE(4)) al = 0; }
+        else { r = s(0); g = s(1); bl = s(2); al = s(3); }
+      }
+      const t = ty * W + Math.min(W - 1, Math.floor(x * W / w)), q = t * 4, fa = al / 255;
+      soma[q] += r * fa; soma[q + 1] += g * fa; soma[q + 2] += bl * fa; soma[q + 3] += al; peso[t]++;
+    }
+    const tmp = ant; ant = cur; cur = tmp;
+  }
+  const out = Buffer.alloc((W * 4 + 1) * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const t = y * W + x, q = t * 4, n = peso[t] || 1, al = soma[q + 3] / n, o = y * (W * 4 + 1) + 1 + x * 4;
+      const fa = al > 0 ? 255 / (al * n) : 0;
+      out[o] = Math.round(soma[q] * fa); out[o + 1] = Math.round(soma[q + 1] * fa); out[o + 2] = Math.round(soma[q + 2] * fa); out[o + 3] = Math.round(al);
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunkPng('IHDR', ihdr),
+    chunkPng('IDAT', zlib.deflateSync(out, { level: 9 })), chunkPng('IEND', Buffer.alloc(0))]);
+}
+
+async function fazerMiniatura(target) {
+  const arq = path.join(LOGOS_DIR, require('crypto').createHash('sha1').update(target).digest('hex').slice(0, 24) + '.png');
+  try { return { type: 'image/png', data: fs.readFileSync(arq) }; } catch (e) { /* ainda não tem */ }
+  const guardar = (m) => { try { fs.mkdirSync(LOGOS_DIR, { recursive: true }); fs.writeFileSync(arq, m.data); } catch (e) { /* fica só na memória */ } return m; };
+  let o = null;
+  try { o = await baixarImagem(target, 15000); } catch (e) { /* tenta pelo wsrv.nl */ }
+  if (o) {
+    let png = null;
+    try { png = miniPng(o.data, LOGO_MAX_W, LOGO_MAX_H); } catch (e) { /* PNG estranho */ }
+    if (png) return guardar({ type: 'image/png', data: png });
+  }
+  try {
+    const m = await baixarImagem('https://wsrv.nl/?url=' + encodeURIComponent(target) + '&w=' + LOGO_MAX_W + '&h=' + LOGO_MAX_H +
+      '&fit=inside&we&output=png', 20000);
+    const d = dimensoes(m.data);
+    if (d && d[0] <= LOGO_MAX_W && d[1] <= LOGO_MAX_H) return guardar(m);
+  } catch (e) { /* wsrv.nl fora do ar ou não aceita o site do logo */ }
+  if (!o) throw new Error('logo fora do ar');
+  const d = dimensoes(o.data);
+  if (d && d[0] <= 400 && d[1] <= 400 && o.data.length <= 150 * 1024) return o;
+  throw new Error('logo grande demais');
+}
+async function logo(res, target) {
+  if (!/^https?:\/\//i.test(target || '')) { res.writeHead(400); return res.end(); }
+  const chave = 't:' + target;
+  let hit = IMGS.get(chave);
+  if (!hit) {
+    if (Date.now() - (logoFalhou.get(target) || 0) < 3600 * 1000) { res.writeHead(404); return res.end(); }
+    let p = logoBuscando.get(target);
+    if (!p) { p = fazerMiniatura(target).finally(() => logoBuscando.delete(target)); logoBuscando.set(target, p); }
+    try { hit = await p; } catch (e) { logoFalhou.set(target, Date.now()); res.writeHead(404); return res.end(); }
+    IMGS.set(chave, hit); imgBytes += hit.data.length;
+  }
+  res.writeHead(200, { 'Content-Type': hit.type, 'Content-Length': hit.data.length, 'Cache-Control': 'public, max-age=604800' });
+  res.end(hit.data);
+}
+
 function readBody(req) {
   return new Promise((ok, fail) => {
     const chunks = [];
@@ -690,7 +839,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(L.items.length ? L.json : '{"items":[],"erro":"sem lista"}');
     }
     // Capas e logos (https): a TV de 2013 não abre, a ponte busca e guarda na memória
-    if (p === '/i') return await image(res, url.searchParams.get('u'));
+    if (p === '/i') return url.searchParams.get('t') ? await logo(res, url.searchParams.get('u')) : await image(res, url.searchParams.get('u'));
     if (p === '/codec') {
       const target = url.searchParams.get('u');
       if (!/^https?:\/\//i.test(target || '')) { res.writeHead(400); return res.end('{"ok":false}'); }

@@ -20,6 +20,15 @@ var UI = {
     return (Platform.isTV ? (CONFIG.proxyBase || '') : '') + '/i?u=' + encodeURIComponent(url);
   },
 
+  // Logo de canal: sempre pela ponte, que entrega uma miniatura pequena. Algumas listas trazem logos
+  // de 1920x1080 ou maiores, e a TV de 2013 trava abrindo essas imagens a cada tecla.
+  logo: function (url) {
+    if (!url) return '';
+    var base = Platform.isTV ? (CONFIG.proxyBase || '') : '';
+    if (Platform.isTV && !base) return String(url);
+    return base + '/i?t=1&u=' + encodeURIComponent(String(url));
+  },
+
   // Título do Lumen (filme/série) -> item de cartão
   title: function (t, sub, frac) {
     return { t: 'title', kind: t.kind || 'series', id: t.id, title: t.title, pic: t.poster,
@@ -31,7 +40,7 @@ var UI = {
 
   card: function (it, cur, wide) {
     var c = 'card' + (cur ? ' cur' : '') + (it.off ? ' off' : '') + (it.logo ? ' logo' : '') + (wide ? ' wide' : '');
-    var pic = it.pic ? '<img src="' + esc(UI.img(it.pic)) + '">' : '<span class="ph">' + esc(it.title) + '</span>';
+    var pic = it.pic ? '<img src="' + esc(it.logo ? UI.logo(it.pic) : UI.img(it.pic)) + '">' : '<span class="ph">' + esc(it.title) + '</span>';
     var bar = it.frac > 0 ? '<div class="bar"><i style="width:' + Math.max(4, Math.round(it.frac * 100)) + '%"></i></div>' : '';
     if (it.ch) bar += UI.badge(Lumen.quality(it.ch));
     return '<div class="' + c + '"><div class="pic">' + pic + bar + '</div><div class="ct">' + esc(it.title) + '</div>' +

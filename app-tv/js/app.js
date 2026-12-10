@@ -317,7 +317,7 @@ var App = {
     if (!ch) return;
     var ep = ch.type === 'episode', b = document.getElementById('banner'), d = new Date();
     var logo = !ep && ch.logo, q = this.quality;
-    document.getElementById('bannerLogo').innerHTML = logo ? '<img src="' + esc(UI.img(ch.logo)) + '">' : '';
+    document.getElementById('bannerLogo').innerHTML = logo ? '<img src="' + esc(UI.logo(ch.logo)) + '">' : '';
     document.getElementById('bannerLogo').style.display = logo ? 'block' : 'none';
     b.className = logo ? 'comLogo' : '';
     document.getElementById('bannerClock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -328,7 +328,7 @@ var App = {
     var st = '';
     if (!ep && q) {
       // Versão que está tocando, sem o nome do canal e sem o "H.265" enganoso da lista: "versão FHD · 1080p"
-      var v = q.name ? String(q.name).replace(ch.name, '').replace(/H\.?265|HEVC|[*¹²³]/gi, '').replace(/^\s+|\s+$/g, '') : '';
+      var v = q.name ? String(q.name).replace(ch.name, '').replace(/H\.?265|HEVC|[*¹²³]|\([^)]*\)|\[[^\]]*\]|ˢᴰ|ᴴᴰ/gi, '').replace(/^\s+|\s+$/g, '') : '';
       st = UI.badge(q.h) + (v ? 'versão ' + esc(v) : '') + (q.h ? (v ? ' · ' : '') + q.h + 'p' : '');
     }
     document.getElementById('bannerState').innerHTML = st;

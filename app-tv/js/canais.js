@@ -108,10 +108,27 @@ var Canais = {
     return true;
   },
 
+  // Redesenha a tela. Quando só a seleção andou dentro das mesmas linhas, troca só o destaque
+  // (sem refazer as linhas e os logos): na TV de 2013 refazer tudo a cada tecla deixa a lista lenta.
+  win: '', winList: null,
   render: function () {
     var focused = App.inScreen(), h = '', i;
     var catsEl = document.getElementById('cats'), chansEl = document.getElementById('chans');
     if (!catsEl || !this.cats) return;
+    var cat0 = this.cats[this.ci], p0 = App.playing(), favs = Store.get('favs', []);
+    var win = this.ci + '|' + this.ct + '|' + this.ht + '|' + (cat0 && cat0.channels ? cat0.channels.length : -1) + '|' + focused +
+      '|' + this.focus + '|' + (p0 ? p0.id : '') + '|' + favs.length + '|' + Lumen.medidasVer;
+    if (win === this.win && cat0.channels === this.winList && chansEl.firstChild && cat0.channels && cat0.channels.length) {
+      var rows = chansEl.childNodes;
+      for (i = 0; i < rows.length; i++) {
+        var want = (this.ht + i === this.hi && focused && this.focus === 'chans'), has = /(^|\s)cur(\s|$)/.test(rows[i].className);
+        if (want !== has) rows[i].className = want ? rows[i].className + ' cur' : rows[i].className.replace(/(^|\s)cur(?=\s|$)/, '');
+      }
+      return;
+    }
+    this.win = win; this.winList = cat0 && cat0.channels;
+    var favId = {};
+    for (i = 0; i < favs.length; i++) favId[favs[i].id] = true;
     for (i = this.ct; i < Math.min(this.cats.length, this.ct + ROWS); i++) {
       var cls = (i === this.ci) ? (focused && this.focus === 'cats' ? 'cur' : 'sel') : '';
       h += '<div class="row ' + cls + '">' + esc(this.cats[i].name) + '</div>';
@@ -119,8 +136,9 @@ var Canais = {
     catsEl.innerHTML = h;
     var cat = this.cats[this.ci];
     if (!cat || !cat.channels) return;
-    var list = cat.channels, p = App.playing();
+    var list = cat.channels, p = p0, pk = p && p.lid ? Lumen.key(p.name) : null;
     if (!list.length) {
+      this.win = '';
       chansEl.innerHTML = '<div class="empty">' + (cat.id === FAV_ID ? 'Nenhum favorito ainda. Aperte o botão VERMELHO num canal para favoritar.' : cat.id === REC_ID ? 'Os canais que você assistir aparecem aqui.' : 'Nenhum canal nesta categoria.') + '</div>';
       return;
     }
@@ -128,11 +146,11 @@ var Canais = {
     for (i = this.ht; i < Math.min(list.length, this.ht + ROWS); i++) {
       var c = list[i];
       var cl = (i === this.hi && focused && this.focus === 'chans') ? 'cur' : '';
-      var on = p && (p.id === c.id || (p.lid && c.lid && Lumen.key(p.name) === Lumen.key(c.name)));
+      var on = p && (p.id === c.id || (pk && c.lid && pk === Lumen.key(c.name)));
       if (on) cl += ' playing';
       h += '<div class="row ' + cl + '"><span class="num">' + (on ? '▶' : esc(String(c.num || i + 1))) + '</span>' +
-        '<span class="lg">' + (c.logo ? '<img src="' + esc(UI.img(c.logo)) + '">' : '') + '</span>' +
-        esc(c.name) + (App.isFav(c) ? ' <span class="fav">★</span>' : '') + (c.lid ? UI.badge(Lumen.quality(c)) : '') + '</div>';
+        '<span class="lg">' + (c.logo ? '<img src="' + esc(UI.logo(c.logo)) + '">' : '') + '</span>' +
+        esc(c.name) + (favId[c.id] ? ' <span class="fav">★</span>' : '') + (c.lid ? UI.badge(Lumen.quality(c)) : '') + '</div>';
     }
     chansEl.innerHTML = h;
   }
