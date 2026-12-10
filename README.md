@@ -41,26 +41,32 @@ podem funcionar, mas não foram testadas.
 > projeto Lista IPTV (dezembro de 2026), 80 abriram, 2 eram H.265 (um dos "GE TV" e o "L!ke") e 8
 > estavam fora do ar.
 
-## Antes de começar: o computador é a "ponte"
+## Antes de começar: um aparelho da casa faz a "ponte"
 
 A TV de 2013 não consegue tocar sozinha as listas de hoje: ela não abre endereços `https`
 modernos, trava em canais cujo link muda a cada minuto e recusa alguns vídeos por causa de uma
-marcação. Por isso **um computador da sua casa faz a ponte** entre a TV e os canais:
+marcação. Por isso **um aparelho da sua casa faz a ponte** entre a TV e os canais:
 
 ```
- TV Samsung (o app)  ──►  seu computador (a ponte)  ──►  canais da sua lista
+ TV Samsung (o app)  ──►  a ponte (um computador da casa)  ──►  canais da sua lista
 ```
 
-O que isso quer dizer na prática:
+**O aparelho da ponte precisa estar ligado enquanto você assiste.** Se ele desligar ou dormir, os
+canais param. Ele e a TV precisam estar **na mesma rede**, no mesmo roteador, por cabo ou Wi-Fi.
 
-- **O computador precisa estar ligado, com a ponte aberta, enquanto você assiste.** Se ele
-  desligar ou dormir, os canais param.
-- O computador e a TV precisam estar **na mesma rede**, no mesmo roteador, por cabo ou Wi-Fi.
-- O app na TV guarda o **IP do computador**. Se o IP mudar, é preciso instalar o app de novo; veja
-  [Dicas para o Windows](#dicas-para-o-windows).
+Onde rodar a ponte:
 
-Se você tem um computador que já fica sempre ligado, como um servidor ou um Raspberry Pi, veja
-[Ponte num computador sempre ligado](#ponte-num-computador-sempre-ligado-opcional).
+| | Ponte no PC com Windows | Ponte num aparelho sempre ligado |
+|---|---|---|
+| Exemplos | o PC de casa | notebook velho, Raspberry Pi, servidor (com Linux) |
+| Para assistir | o PC precisa estar ligado e com a ponte aberta | só abrir o app na TV; o PC pode ficar desligado |
+| Montar | mais simples: o passo a passo abaixo | o passo a passo abaixo e depois [Ponte num aparelho sempre ligado](#ponte-num-aparelho-sempre-ligado-recomendado) |
+
+**O ideal é um aparelho sempre ligado.** Se você não tem um, comece pelo PC com Windows: dá para
+mudar depois sem perder nada.
+
+O app na TV guarda o **IP do aparelho da ponte**. Se o IP mudar, é preciso instalar o app de novo;
+veja [Dicas para o Windows](#dicas-para-o-windows).
 
 ## Instalação no Windows, passo a passo
 
@@ -180,18 +186,23 @@ Cuidados com o pendrive:
 
 ### 6. Assistir
 
-Daqui para frente, sempre que for assistir:
-
-1. Ligue o computador e abra o **`LIGAR-SERVIDOR.bat`**, ou deixe que ele abra sozinho (veja abaixo).
-2. Na TV, abra o app em **Mais apps**.
+- **Ponte no PC com Windows:** sempre que for assistir, ligue o PC e abra o **`LIGAR-SERVIDOR.bat`**
+  (ou deixe que ele abra sozinho, veja abaixo). Depois, na TV, abra o app em **Mais apps**.
+- **Ponte num aparelho sempre ligado:** é só abrir o app na TV, em **Mais apps**. O PC só é preciso
+  para instalar ou atualizar o app na TV.
 
 ## Dicas para o Windows
 
+Valem para quem roda a ponte no PC com Windows.
+
 - **Abrir a ponte junto com o Windows:** aperte **Windows + R**, digite `shell:startup` e dê Enter.
-  Na pasta que abrir, crie um **atalho** para o `LIGAR-SERVIDOR.bat` (botão direito no `.bat` →
-  *Mostrar mais opções* → *Criar atalho* e arraste o atalho para lá).
-- **Não deixar o PC dormir:** Configurações → *Sistema* → *Energia* → em *Suspensão*, escolha
-  **Nunca** quando estiver na tomada. Se o PC dormir, os canais param.
+  Na pasta que abrir, coloque um **atalho** para o `LIGAR-SERVIDOR.bat`: clique com o botão direito no
+  `.bat` → *Criar atalho* (no Windows 11, primeiro *Mostrar mais opções*) e arraste o atalho para
+  essa pasta. A ponte só abre **depois que alguém entra no Windows**: se o PC ficar parado na tela de
+  senha, os canais não funcionam.
+- **Não deixar o PC dormir:** no Windows 10, Configurações → *Sistema* → *Energia e suspensão*; no
+  Windows 11, Configurações → *Sistema* → *Energia e bateria* → *Tela e suspensão*. Em *Suspensão*,
+  escolha **Nunca** (quando estiver na tomada). Se o PC dormir, os canais param.
 - **IP fixo:** se o roteador der outro IP para o computador, por exemplo depois de faltar luz, o app
   da TV para de achar a ponte. Para evitar, reserve um IP fixo para o computador nas configurações
   do roteador (procure por "reserva de DHCP" ou "IP fixo"). Se o IP mudar, instale o app de novo.
@@ -253,10 +264,10 @@ Na primeira vez, a ponte cria o `config.json` sozinha. Normalmente não é preci
 
 Mudou o `config.json`? Feche e abra a ponte e instale o app na TV de novo.
 
-## Ponte num computador sempre ligado (opcional)
+## Ponte num aparelho sempre ligado (recomendado)
 
-Para não depender do PC ligado, rode a ponte num computador Linux que fica sempre ligado, como um
-servidor ou um Raspberry Pi:
+Para não depender do PC ligado, rode a ponte num computador com Linux que fica sempre ligado, como
+um notebook velho, um Raspberry Pi ou um servidor:
 
 1. Instale o Node.js 22 ou mais novo nele e copie a pasta do projeto, com a lista, para `~/ponte-tv`.
 2. Lá, crie `~/ponte-tv/config-servidor.json` com `{ "nomeApp": "Lumen TV", "tipo": "lista", "porta": 8090 }`.
