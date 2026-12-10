@@ -1,0 +1,310 @@
+# Lumen TV para Smart TV Samsung 2013
+
+App de **TV ao vivo** para as Smart TVs Samsung antigas (plataforma **Orsay**, série F de 2013),
+que já não recebem apps novos. Você usa a **sua lista de canais `.m3u`** e o app mostra os
+canais com logo, guia de programação e escolha automática da melhor qualidade.
+
+Testado na **Samsung UN46F6400** (série F, 2013). Outras TVs Orsay (séries E de 2012 e H de 2014)
+podem funcionar, mas não foram testadas.
+
+| Canais | Banner com o guia | Busca |
+|---|---|---|
+| ![Lista de canais](docs/canais.png) | ![Banner do canal com o guia](docs/banner-guia.png) | ![Busca](docs/busca.png) |
+
+*Telas tiradas com a lista do projeto [Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV).*
+
+## O que ele faz
+
+- **Canais por categoria**, com logo, número e as categorias **Favoritos** e **Recentes**.
+- **Versões do mesmo canal juntas**: "ESPN 2", "ESPN 2 HD" e "ESPN 2 FHD" viram uma entrada só. O app
+  tenta primeiro a de melhor qualidade, passa para a próxima se uma não abrir e lembra a que funcionou.
+- **Selo de qualidade** (FULL HD, HD, SD) medido de verdade no vídeo, e não pelo nome.
+- **Guia de programação** no banner: o programa de agora, quanto falta, a barra de progresso e o
+  próximo. Ele vem do site meuguia.tv e de arquivos XMLTV gratuitos, e cobre canais brasileiros.
+- **Busca** pelo nome do canal.
+- Funciona com o **controle remoto da TV**: números, CH+/CH− e o botão vermelho para favoritar.
+
+> Este projeto **não vem com canais**. O tutorial usa a lista gratuita do projeto
+> [Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV), de **Lu-a-png**, que reúne canais de fontes
+> públicas. Os créditos e a manutenção da lista são desse projeto: problemas nos canais devem ser
+> avisados lá. Você também pode usar qualquer outra lista `.m3u` que tenha o direito de acessar.
+
+> [!WARNING]
+> **Alguns canais não vão abrir por causa do codec.** As TVs Samsung de 2013 só tocam vídeo em
+> **H.264**. Canais transmitidos em **H.265 (HEVC)**, comum em versões "FHD", "4K" ou "H.265" das
+> listas, **não funcionam nessa TV**, e nem o app nem a ponte conseguem converter. Quando isso
+> acontece, o app avisa "Este canal só tem transmissão em H.265" e, se o canal tiver outra versão
+> na lista, tenta ela sozinho.
+>
+> Na prática, a maioria dos canais é H.264 e abre normalmente. Num teste com 90 canais da lista do
+> projeto Lista IPTV (dezembro de 2026), 80 abriram, 2 eram H.265 e 8 estavam fora do ar. Se um canal importante para você só
+> existe em H.265, procure uma lista que tenha uma versão H.264 dele.
+
+## Antes de começar: o computador é a "ponte"
+
+A TV de 2013 não consegue tocar sozinha as listas de hoje: ela não abre endereços `https`
+modernos, trava em canais cujo link muda a cada minuto e recusa alguns vídeos por causa de uma
+marcação. Por isso **um computador da sua casa faz a ponte** entre a TV e os canais:
+
+```
+ TV Samsung (o app)  ──►  seu computador (a ponte)  ──►  canais da sua lista
+```
+
+O que isso quer dizer na prática:
+
+- **O computador precisa estar ligado, com a ponte aberta, enquanto você assiste.** Se ele
+  desligar ou dormir, os canais param.
+- O computador e a TV precisam estar **na mesma rede**, no mesmo roteador, por cabo ou Wi-Fi.
+- O app na TV guarda o **IP do computador**. Se o IP mudar, é preciso instalar o app de novo; veja
+  [Dicas para o Windows](#dicas-para-o-windows).
+
+Se você tem um computador que já fica sempre ligado, como um servidor ou um Raspberry Pi, veja
+[Ponte num computador sempre ligado](#ponte-num-computador-sempre-ligado-opcional).
+
+## Instalação no Windows, passo a passo
+
+### 1. Instalar o Node.js
+
+A ponte é um programa em [Node.js](https://nodejs.org).
+
+1. Abra **https://nodejs.org** e baixe a versão **LTS** (o botão verde).
+2. Abra o arquivo baixado e clique em **Next** até terminar, sem mudar nada.
+
+Só é preciso fazer isso uma vez.
+
+### 2. Baixar o projeto
+
+1. Aqui no GitHub, clique no botão verde **Code** → **Download ZIP**.
+2. Clique com o botão direito no ZIP baixado → **Extrair tudo** e escolha uma pasta fácil, por
+   exemplo `Documentos\LumenTV`.
+
+### 3. Colocar a lista de canais
+
+A lista usada aqui é a do projeto **[Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV)**, com cerca
+de 680 canais em 30 categorias: abertos e regionais, notícias, esportes, filmes, infantis, música,
+religiosos, Pluto TV e outros. Escolha um dos jeitos abaixo.
+
+#### Jeito fácil: dois cliques
+
+Na pasta do projeto, dê dois cliques em **`BAIXAR-LISTA.bat`**. Ele baixa o arquivo `Canais.m3u` do
+projeto Lista IPTV e salva como **`canais.m3u`** na pasta. Quando aparecer *"Pronto!"*, aperte
+qualquer tecla para fechar.
+
+#### Jeito manual, pelo navegador
+
+1. Abra **https://github.com/Lu-a-png/Lista-IPTV**.
+2. Na lista de arquivos, clique em **`Canais.m3u`**.
+3. No canto direito, acima do conteúdo, clique no botão de **download** (*Download raw file*, o
+   ícone de seta para baixo).
+4. Mova o arquivo baixado da pasta **Downloads** para a pasta do projeto, ao lado do
+   `LIGAR-SERVIDOR.bat`.
+
+O nome do arquivo pode ser `Canais.m3u` ou `canais.m3u`, tanto faz: a ponte usa a lista `.m3u` que
+estiver na pasta. Só confira se o Windows não salvou como `Canais.m3u.txt`; se salvou, renomeie
+tirando o `.txt` (para ver a extensão, no Explorador de Arquivos marque *Exibir* → *Extensões de
+nomes de arquivos*).
+
+#### Usar outra lista
+
+Qualquer lista `.m3u` serve: copie para a pasta do projeto. Se tiver mais de uma, deixe só a que você
+quer usar, ou dê a ela o nome `canais.m3u`, que tem preferência.
+
+#### Atualizar a lista
+
+O projeto Lista IPTV é atualizado com frequência para trocar links que param de funcionar. Para
+pegar a versão mais nova, dê dois cliques no **`BAIXAR-LISTA.bat`** de novo (ou baixe pelo navegador
+e substitua o arquivo). Pode fazer isso com a ponte ligada: ela percebe a lista nova sozinha. Na TV,
+feche e abra o app.
+
+### 4. Ligar a ponte
+
+Dê dois cliques em **`LIGAR-SERVIDOR.bat`**. Vai abrir uma janela preta assim:
+
+```
+Servidor da TV ligado.
+  IP deste PC para colocar na TV:  192.168.0.17
+  Prévia no navegador:             http://localhost/app/
+  Lista de canais:                 634 canais
+  Para instalar por pendrive:      copie a pasta  pendrive\userwidget  para o pendrive
+Deixe esta janela aberta enquanto assiste na TV. Ctrl+C para desligar.
+```
+
+- Se o Windows perguntar sobre o **firewall**, marque **Redes privadas** e clique em **Permitir**.
+  Sem isso, a TV não enxerga o computador.
+- **Anote o IP** que aparece; você vai precisar dele na TV.
+- **Não feche essa janela.** Pode minimizar.
+- Para conferir antes de ir para a TV, abra **http://localhost/app/** no navegador. É uma prévia do
+  app, que no PC não toca vídeo. Use as setas, Enter, Backspace (voltar) e PageUp/PageDown (CH+/CH−).
+
+Na primeira vez, o **guia** leva alguns minutos para ficar pronto, porque a ponte lê o site devagar
+para não sobrecarregá-lo. Depois ele se atualiza sozinho a cada 6 horas.
+
+### 5. Instalar o app na TV
+
+Escolha **um** dos dois jeitos. Nos dois, a ponte do passo 4 precisa estar ligada.
+
+#### Opção A: pela rede (recomendada)
+
+1. **Entrar como desenvolvedor:** na TV, Menu → *Recursos Smart* → *Conta Samsung* → *Entrar*.
+   Usuário **`develop`**, senha **`sso1029dev!`**, que é a senha padrão pública do modo de
+   desenvolvedor da série F. Se a TV pedir para criar a conta, crie com esses dados.
+2. Abra o **Smart Hub** → **Mais apps** → **Opções** → **Configuração de IP** (*IP Setting*) e digite
+   o IP anotado no passo 4.
+3. No mesmo menu de Opções, escolha **Iniciar sincronização de apps do usuário**
+   (*Start User App Sync*).
+4. Saia do Smart Hub e entre de novo. O app aparece em **Mais apps**.
+
+Os nomes dos menus podem variar um pouco conforme o firmware.
+
+#### Opção B: por pendrive
+
+Ao ligar, a ponte já cria o app pronto para pendrive na pasta **`pendrive\userwidget`** do projeto.
+
+1. Use um pendrive formatado em **FAT32**.
+2. Copie a pasta **`userwidget`** (de dentro de `pendrive`) para a **raiz** do pendrive. Ela tem que
+   ficar exatamente como `userwidget`, tudo minúsculo, com o arquivo `.zip` dentro **sem
+   descompactar**.
+3. Com a TV ligada, coloque o pendrive. A TV deve avisar que está instalando o app; se não avisar,
+   abra o Smart Hub.
+4. O app aparece em **Mais apps**.
+
+Cuidados com o pendrive:
+
+- O pendrive só instala o app. **A ponte do passo 4 continua precisando estar ligada** para assistir.
+- O app leva o IP do computador de quando a ponte gerou o pacote. Se o IP mudar, ligue a ponte de
+  novo e copie a pasta nova para o pendrive.
+- Em alguns firmwares dessa época, o app instalado por pendrive **some quando o pendrive é tirado**.
+  Se acontecer, deixe o pendrive na TV ou use a Opção A.
+- Este jeito não foi testado na UN46F6400; a Opção A foi.
+
+### 6. Assistir
+
+Daqui para frente, sempre que for assistir:
+
+1. Ligue o computador e abra o **`LIGAR-SERVIDOR.bat`**, ou deixe que ele abra sozinho (veja abaixo).
+2. Na TV, abra o app em **Mais apps**.
+
+## Dicas para o Windows
+
+- **Abrir a ponte junto com o Windows:** aperte **Windows + R**, digite `shell:startup` e dê Enter.
+  Na pasta que abrir, crie um **atalho** para o `LIGAR-SERVIDOR.bat` (botão direito no `.bat` →
+  *Mostrar mais opções* → *Criar atalho* e arraste o atalho para lá).
+- **Não deixar o PC dormir:** Configurações → *Sistema* → *Energia* → em *Suspensão*, escolha
+  **Nunca** quando estiver na tomada. Se o PC dormir, os canais param.
+- **IP fixo:** se o roteador der outro IP para o computador, por exemplo depois de faltar luz, o app
+  da TV para de achar a ponte. Para evitar, reserve um IP fixo para o computador nas configurações
+  do roteador (procure por "reserva de DHCP" ou "IP fixo"). Se o IP mudar, instale o app de novo.
+
+## Usando o app
+
+O app abre na tela **Canais**: categorias à esquerda e canais à direita.
+
+| Tecla | Na lista | Assistindo |
+|---|---|---|
+| ▲ ▼ | anda na lista | troca de canal |
+| CH+ / CH− | pula uma página | troca de canal |
+| ◄ ► | entre categorias e canais | mostra o banner com o guia |
+| OK | assiste (no canal que já está tocando, só fecha o menu) | abre a lista |
+| VOLTAR | volta | abre a lista |
+| INFO | | mostra o banner com o guia |
+| 🔴 Vermelho | favorita / desfavorita | favorita / desfavorita |
+| 0–9 | pula para o canal | troca para o canal digitado |
+| PRE-CH | volta ao vídeo | canal anterior |
+
+O banner mostra o número do canal, o selo de qualidade, a versão que está tocando (por exemplo
+"versão FHD · 1080p") e, quando o canal tem guia, o programa de agora e o próximo.
+
+### Sobre a lista de canais
+
+- `group-title` vira a **categoria** do app.
+- As versões são juntadas pelo **nome**: o app ignora `FHD`, `FULL HD`, `HD`, `SD`, `4K`, `H.265`,
+  `¹ ² ³`, `*` e `- Fonte 2` ao comparar. Por isso "ESPN 2 HD ²" e "ESPN 2 FHD" ficam juntos.
+- Para canais sem `tvg-logo`, a ponte procura no arquivo `logos-canais.json` (nome do canal →
+  endereço da imagem), que você pode editar.
+- **Para trocar ou atualizar a lista**, basta substituir o arquivo `.m3u` na pasta (veja
+  [Atualizar a lista](#atualizar-a-lista)). A ponte percebe sozinha e a TV não precisa ser
+  reinstalada; basta fechar e abrir o app.
+- Nomes como "CNN Brasil (720p)" ou "[Not 24/7]" aparecem do jeito que estão na lista.
+
+## Configurações (`config.json`)
+
+Na primeira vez, a ponte cria o `config.json` sozinha. Normalmente não é preciso mexer nele.
+
+| Campo | O que é |
+|---|---|
+| `nomeApp` | Nome do app na TV. Termine com "TV" para o logo sair no estilo "NOME**TV**". |
+| `tipo` | Deixe `"lista"`, que lê a lista `.m3u` da pasta. |
+| `porta` | `80`. A TV só procura o app para instalar na porta 80. |
+| `ponte` | Deixe vazio (`""`) se a ponte roda neste mesmo computador. Se ela fica em outro computador, coloque o endereço dele, por exemplo `"http://192.168.0.50:8090"`. |
+
+Mudou o `config.json`? Feche e abra a ponte e instale o app na TV de novo.
+
+## Ponte num computador sempre ligado (opcional)
+
+Para não depender do PC ligado, rode a ponte num computador Linux que fica sempre ligado, como um
+servidor ou um Raspberry Pi:
+
+1. Instale o Node.js 22 ou mais novo nele e copie a pasta do projeto, com a lista, para `~/ponte-tv`.
+2. Lá, crie `~/ponte-tv/config-servidor.json` com `{ "nomeApp": "Lumen TV", "tipo": "lista", "porta": 8090 }`.
+3. Use o exemplo [`exemplos/ponte-tv.service`](exemplos/ponte-tv.service) para ela ligar sozinha com
+   o computador. As instruções estão dentro do arquivo.
+4. No PC com Windows, coloque no `config.json` o endereço dessa ponte, por exemplo
+   `"ponte": "http://192.168.0.50:8090"`, ligue o `LIGAR-SERVIDOR.bat` e instale o app na TV
+   (Opção A ou B).
+
+Daí em diante, o PC só precisa ser ligado para instalar ou atualizar o app na TV.
+
+## Atualizar para uma versão nova do app
+
+1. Baixe o projeto de novo e coloque a sua lista e o seu `config.json` na pasta nova.
+2. Na TV, apague o app antigo e desligue e ligue a TV.
+3. Ligue a ponte e instale de novo (Opção A ou B).
+
+## Problemas comuns
+
+- **A janela da ponte diz que "node" não é reconhecido:** o Node.js não está instalado. Volte ao
+  passo 1; se acabou de instalar, feche a janela e abra o `LIGAR-SERVIDOR.bat` de novo.
+- **"A porta 80 já está em uso":** outro programa usa a porta 80 (Skype antigo, IIS, outro servidor).
+  Feche esse programa e abra a ponte de novo.
+- **A sincronização da TV não encontra nada:** confira se a ponte está aberta, se o IP digitado na
+  TV é o que a janela mostrou e se o firewall permite o Node.js em **redes privadas** (Painel de
+  Controle → *Firewall do Windows Defender* → *Permitir um aplicativo* → marque *Node.js* em Privada).
+- **O app abre, mas diz que não conseguiu falar com a ponte:** a ponte está fechada, o PC está
+  dormindo ou o IP do computador mudou. Abra a ponte; se o IP mudou, instale o app de novo.
+- **"A lista de canais está vazia":** não há arquivo `.m3u` na pasta da ponte. Confira o passo 3.
+- **"Este canal só tem transmissão em H.265":** o vídeo do canal é H.265 (HEVC), formato que a TV de
+  2013 não decodifica. Não tem como resolver na TV; procure outra versão do canal na lista.
+- **"Canal fora do ar":** o link na lista parou de funcionar. As fontes trocam os links de tempos em
+  tempos; atualize a lista com o `BAIXAR-LISTA.bat`. Se o canal continuar fora, avise no projeto
+  [Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV/issues), que é quem mantém os links.
+- **O `BAIXAR-LISTA.bat` diz que não conseguiu baixar:** confira a internet. Se continuar, baixe
+  pelo navegador (jeito manual do passo 3).
+- **O IP mostrado na janela não é o da rede de casa:** se o computador tem VPN ou programas de
+  máquina virtual, a ponte pode escolher o IP errado. Abra o `LIGAR-SERVIDOR.bat` no Bloco de Notas
+  e, logo acima da linha `node servidor.js`, acrescente `set IP_TV=192.168.0.17`, trocando pelo IP
+  certo (ele aparece no comando `ipconfig`, em "Endereço IPv4").
+- **O canal não tem guia:** o guia só aparece nos canais cujo nome bate com o das fontes de guia,
+  que cobrem principalmente os canais de TV paga e os grandes abertos. Com a lista do projeto Lista
+  IPTV, cerca de 40 canais têm guia. Na primeira vez, espere alguns minutos até ele ficar pronto.
+- **O "faltam N min" está errado:** o guia usa o relógio da TV. Acerte a hora da TV.
+
+## Arquivos do projeto
+
+| Arquivo | O que é |
+|---|---|
+| `LIGAR-SERVIDOR.bat` | Liga a ponte no Windows com dois cliques |
+| `BAIXAR-LISTA.bat` | Baixa ou atualiza a lista do projeto Lista IPTV com dois cliques |
+| `servidor.js` | A ponte, e também o instalador do app na TV e a prévia no navegador |
+| `guia.js` | Monta o guia de programação |
+| `app-tv/` | O app que vai para a TV (HTML, CSS e JavaScript para o navegador antigo da TV) |
+| `logos-canais.json` | Logos para canais que não têm `tvg-logo` na lista |
+| `exemplos/` | Exemplo de `config.json` e do serviço para a ponte sempre ligada no Linux |
+
+A ponte cria sozinha o `config.json`, a pasta `pendrive\` e os arquivos `guia-cache.json`,
+`codecs-canais.json` e `medidas-canais.json`. A lista `.m3u` não vem no projeto: ela é baixada do
+projeto Lista IPTV, que a mantém atualizada.
+
+## Créditos
+
+- Lista de canais: projeto [Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV), de Lu-a-png.
+- Guia de programação: [meuguia.tv](https://meuguia.tv) e [epg.pw](https://epg.pw).

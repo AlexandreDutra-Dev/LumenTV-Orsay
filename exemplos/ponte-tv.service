@@ -1,0 +1,23 @@
+# Deixa a ponte ligada sozinha num computador Linux que fica sempre ligado (servidor, Raspberry Pi...).
+# 1) Copie a pasta do projeto para ~/ponte-tv (com o canais.m3u dentro).
+# 2) Crie ~/ponte-tv/config-servidor.json com:  { "nomeApp": "Lumen TV", "tipo": "lista", "porta": 8090 }
+# 3) Troque 192.168.0.50 abaixo pelo IP desse computador e, se precisar, o caminho do node.
+# 4) Copie este arquivo para ~/.config/systemd/user/ponte-tv.service e rode:
+#      systemctl --user daemon-reload
+#      systemctl --user enable --now ponte-tv
+#      loginctl enable-linger $USER      (para ligar junto com o computador, sem precisar entrar)
+[Unit]
+Description=Ponte da TV Samsung (Lumen TV Orsay)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ponte-tv
+Environment=CONFIG=%h/ponte-tv/config-servidor.json
+Environment=PONTE_BASE=http://192.168.0.50:8090
+ExecStart=/usr/bin/node servidor.js
+Restart=always
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

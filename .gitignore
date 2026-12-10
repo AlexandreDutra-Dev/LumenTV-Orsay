@@ -1,0 +1,19 @@
+# Configuração pessoal (pode ter usuário e senha)
+config.json
+config-servidor.json
+
+# Lista de canais: os links costumam ter login do provedor. Cada um usa a sua.
+*.m3u
+*.m3u8
+
+# Arquivos que a ponte cria sozinha
+guia-cache.json
+codecs-canais.json
+medidas-canais.json
+
+# Coisas locais
+pendrive/
+teste/
+no-servidor-lumen/
+capturas-2.1/
+node_modules/

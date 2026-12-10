@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Lumen TV</title>
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<!-- APIs da Samsung (só existem na TV; no navegador do PC dão 404 e são ignoradas) -->
+<script type="text/javascript" src="$MANAGER_WIDGET/Common/API/Widget.js"></script>
+<script type="text/javascript" src="$MANAGER_WIDGET/Common/API/TVKeyValue.js"></script>
+<script type="text/javascript" src="$MANAGER_WIDGET/Common/API/Plugin.js"></script>
+<script type="text/javascript" src="js/config.js"></script>
+<script type="text/javascript" src="js/platform.js"></script>
+<script type="text/javascript" src="js/ui.js"></script>
+<script type="text/javascript" src="js/source.js"></script>
+<script type="text/javascript" src="js/lumen.js"></script>
+<script type="text/javascript" src="js/biblioteca.js"></script>
+<script type="text/javascript" src="js/vod.js"></script>
+<script type="text/javascript" src="js/canais.js"></script>
+<script type="text/javascript" src="js/home.js"></script>
+<script type="text/javascript" src="js/animes.js"></script>
+<script type="text/javascript" src="js/detalhe.js"></script>
+<script type="text/javascript" src="js/busca.js"></script>
+<script type="text/javascript" src="js/app.js"></script>
+</head>
+<body onload="App.start();">
+  <object id="pluginPlayer" border="0" classid="clsid:SAMSUNG-INFOLINK-PLAYER" style="position:absolute;left:0;top:0;width:960px;height:540px;"></object>
+  <object id="pluginObjectNNavi" border="0" classid="clsid:SAMSUNG-INFOLINK-NNAVI" style="position:absolute;width:0;height:0;"></object>
+  <object id="pluginAudio" border="0" classid="clsid:SAMSUNG-INFOLINK-AUDIO" style="position:absolute;width:0;height:0;"></object>
+  <video id="browserVideo" style="display:none"></video>
+
+  <a href="javascript:void(0);" id="anchor" onkeydown="if (Platform.isTV) App.onKey(event);"></a>
+
+  <div id="menu">
+    <img id="fundo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="fundoSombra"></div>
+    <div id="topo"><span id="appName"></span><span id="tabs"></span><span id="clock"></span></div>
+    <div id="tela"></div>
+    <div id="footer"></div>
+  </div>
+
+  <div id="banner">
+    <div id="bannerLogo"></div>
+    <div id="bannerTxt"><div id="bannerName"></div><div id="bannerLine"><span id="bannerNum"></span><span id="bannerState"></span></div></div>
+    <div id="bannerClock"></div>
+    <div id="bannerBar"><i></i></div>
+    <div id="guia"><div id="guiaAgora"></div><div id="guiaBarra"><i></i></div><div id="guiaDepois"></div></div>
+  </div>
+  <div id="numEntry"></div>
+  <div id="vol"><span id="volIco"></span><span id="volBar"><i></i></span><span id="volNum"></span></div>
+  <div id="status"></div>
+</body>
+</html>

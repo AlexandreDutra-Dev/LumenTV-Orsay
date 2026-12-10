@@ -1,0 +1,206 @@
+/* Visual do Lumen na TV Samsung 2013 (960x540). Cores, fonte (Rubik) e verde-limão do app web do
+   Lumen. Sem flexbox e sem animação: o navegador da TV é de 2013. Degradês nos dois formatos
+   (-webkit-gradient antigo primeiro, -webkit-linear-gradient depois) para funcionar em qualquer
+   versão do WebKit da TV. */
+@font-face { font-family: 'Rubik'; font-weight: 400; src: url('fonts/rubik-400.woff') format('woff'); }
+@font-face { font-family: 'Rubik'; font-weight: 500; src: url('fonts/rubik-500.woff') format('woff'); }
+@font-face { font-family: 'Rubik'; font-weight: 700; src: url('fonts/rubik-700.woff') format('woff'); }
+
+* { margin: 0; padding: 0; }
+body { width: 960px; height: 540px; overflow: hidden; background: transparent;
+       font-family: 'Rubik', Arial, Helvetica, sans-serif; color: #f5f5f7; }
+#anchor { position: absolute; width: 0; height: 0; }
+
+/* Cores do Lumen: fundo #1b1c24, cartões #282a35/#30323e/#3a3c49, texto #f5f5f7, apagado #9b9dac,
+   destaque #b9ff56 (texto escuro #14150f em cima do verde) */
+#menu { position: absolute; left: 0; top: 0; width: 960px; height: 540px; overflow: hidden; background: #1b1c24;
+        background: -webkit-gradient(linear, 0 0, 0 100%, from(#20212b), to(#16171e));
+        background: -webkit-linear-gradient(top, #20212b, #16171e); }
+#menu.overVideo { background: rgba(22, 23, 30, 0.9); }
+
+/* Imagem grande de fundo (destaque do Início e página do anime), por trás do topo */
+#fundo { position: absolute; right: 0; top: 0; width: 760px; height: 428px; display: none; }
+#fundo.curto { height: 290px; }
+#fundoSombra.curto { height: 292px; }
+#fundoSombra { position: absolute; left: 0; top: 0; width: 960px; height: 430px; display: none;
+  background: -webkit-gradient(linear, 0 0, 100% 0, color-stop(0.2, #1d1e27), color-stop(0.62, rgba(29,30,39,0.55)), to(rgba(29,30,39,0.1))),
+              -webkit-gradient(linear, 0 0, 0 100%, from(rgba(29,30,39,0.75)), color-stop(0.22, rgba(29,30,39,0)), color-stop(0.72, rgba(29,30,39,0.1)), to(#1c1d26));
+  background: -webkit-linear-gradient(left, #1d1e27 20%, rgba(29,30,39,0.55) 62%, rgba(29,30,39,0.1)),
+              -webkit-linear-gradient(top, rgba(29,30,39,0.75), rgba(29,30,39,0) 22%, rgba(29,30,39,0.1) 72%, #1c1d26); }
+
+/* Topo: LUMEN TV, abas e relógio */
+#topo { position: absolute; left: 30px; top: 14px; width: 900px; height: 36px; line-height: 36px; white-space: nowrap; }
+#appName { font-size: 21px; font-weight: 700; letter-spacing: 3px; color: #f5f5f7; margin-right: 28px; }
+#appName b { color: #b9ff56; font-weight: 700; margin-left: 4px; }
+#appName .ver { color: #6b6d7a; font-size: 11px; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+#clock { position: absolute; right: 0; top: 0; color: #d7d8df; font-size: 19px; font-weight: 500; }
+.tab { display: inline-block; height: 32px; line-height: 32px; padding: 0 16px; margin-right: 4px;
+       font-size: 17px; font-weight: 500; color: #9b9dac; border-radius: 16px; -webkit-border-radius: 16px; }
+.tab.act { color: #f5f5f7; background: rgba(255,255,255,0.08); }
+.tab.cur { background: #b9ff56; color: #14150f; }
+
+#tela { position: absolute; left: 0; top: 60px; width: 960px; height: 450px; overflow: hidden; }
+#footer { position: absolute; left: 30px; top: 516px; width: 900px; font-size: 13px; color: #7d7f8d; white-space: nowrap; overflow: hidden; }
+.red { color: #fb7185; }
+.empty { color: #9b9dac; font-size: 18px; padding: 12px 0; }
+
+/* Cartões: capa (98x147) ou logo de canal. Selecionado: borda verde e um pouco maior. */
+.card { display: inline-block; vertical-align: top; width: 106px; margin: 0 10px 4px 0; white-space: normal; }
+.card .pic { position: relative; width: 98px; height: 147px; overflow: hidden; border: 3px solid transparent;
+             border-radius: 10px; -webkit-border-radius: 10px; background: #282a35; text-align: center; line-height: 147px; }
+.card .pic img { width: 98px; height: 147px; vertical-align: top; }
+.card .ph { display: inline-block; vertical-align: middle; line-height: 18px; font-size: 13px; color: #9b9dac; padding: 0 6px; }
+.card .ct { font-size: 13px; font-weight: 500; color: #d7d8df; height: 18px; line-height: 18px; white-space: nowrap; overflow: hidden; margin-top: 4px; padding-left: 2px; }
+.card .cs { font-size: 12px; color: #8a8c9a; height: 15px; line-height: 15px; white-space: nowrap; overflow: hidden; padding-left: 2px; }
+.card.cur .pic { border-color: #b9ff56; -webkit-transform: scale(1.05); }
+.card.cur .ct { color: #fff; }
+.card.cur .cs { color: #b9ff56; }
+.card.off { opacity: 0.4; }
+.card.logo .pic { background: #2a2c37; }
+.card.logo .pic img { width: auto; height: auto; max-width: 84px; max-height: 64px; vertical-align: middle; }
+.card.wide { width: 154px; }
+.card.wide .pic { width: 146px; height: 86px; line-height: 86px; }
+.card.wide .pic img { max-width: 116px; max-height: 60px; }
+.card .bar { position: absolute; left: 7px; right: 7px; bottom: 7px; height: 4px; background: rgba(0,0,0,0.55); border-radius: 2px; line-height: 4px; text-align: left; }
+.card .bar i { display: block; height: 4px; background: #b9ff56; border-radius: 2px; }
+.q { position: absolute; right: 5px; top: 5px; height: 16px; line-height: 16px; padding: 0 5px; font-size: 10px; font-weight: 700;
+     letter-spacing: 1px; color: #14150f; background: #b9ff56; border-radius: 4px; -webkit-border-radius: 4px; }
+.q.hd { color: #f5f5f7; background: rgba(255,255,255,0.22); }
+.q.sd { color: #c9cbd4; background: rgba(0,0,0,0.5); }
+
+/* Início: destaque "Escolhido para você" + fileiras */
+#hero { position: absolute; left: 30px; top: 2px; width: 600px; height: 214px; }
+#hero .badge { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #b9ff56; height: 18px; line-height: 18px; }
+#hero .tit { font-size: 32px; font-weight: 700; height: 42px; line-height: 42px; white-space: nowrap; overflow: hidden; }
+#hero .meta { font-size: 14px; color: #c9cbd4; height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; }
+#hero .meta .nota { color: #b9ff56; font-weight: 500; }
+#hero .sin { font-size: 14px; line-height: 19px; color: #c9cbd4; height: 57px; overflow: hidden; margin-top: 4px; width: 520px; }
+#hero .btns { margin-top: 12px; white-space: nowrap; }
+#hero .dots { position: absolute; left: 0; top: 200px; height: 6px; line-height: 6px; white-space: nowrap; }
+#hero .dots i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; background: rgba(255,255,255,0.25); border-radius: 3px; -webkit-border-radius: 3px; }
+#hero .dots i.on { width: 18px; background: #b9ff56; }
+#home { position: absolute; left: 30px; top: 4px; width: 930px; }
+#home.comHero { top: 216px; }
+.hrow { white-space: nowrap; overflow: hidden; margin-bottom: 2px; height: 228px; }
+.hrow.wide { height: 160px; }
+.htit { font-size: 18px; font-weight: 500; color: #f5f5f7; height: 28px; line-height: 28px; }
+.htit .n { color: #7d7f8d; font-size: 13px; font-weight: 400; margin-left: 8px; }
+.strip { white-space: nowrap; padding: 4px 0 0 2px; }
+
+/* Botões (destaque e página do anime) */
+.btn { display: inline-block; height: 38px; line-height: 38px; padding: 0 20px; margin-right: 10px; font-size: 16px; font-weight: 500;
+       background: rgba(40,42,53,0.85); border: 2px solid rgba(255,255,255,0.18); border-radius: 8px; -webkit-border-radius: 8px; color: #f5f5f7; }
+.btn.pri { border-color: #b9ff56; color: #b9ff56; }
+.btn.cur { background: #b9ff56; border-color: #b9ff56; color: #14150f; }
+
+/* Pílulas (listas de animes e temporadas) */
+.pill { display: inline-block; height: 30px; line-height: 30px; padding: 0 15px; margin-right: 8px;
+        font-size: 15px; font-weight: 500; color: #9b9dac; background: #282a35; border-radius: 15px; -webkit-border-radius: 15px; }
+.pill.act { background: #3a3c49; color: #f5f5f7; }
+.pill.cur { background: #b9ff56; color: #14150f; }
+.count { color: #7d7f8d; font-size: 13px; margin-left: 10px; }
+
+/* Animes */
+#lists { position: absolute; left: 30px; top: 4px; width: 900px; height: 34px; white-space: nowrap; }
+#grid { position: absolute; left: 30px; top: 48px; width: 930px; height: 402px; overflow: hidden; }
+
+/* Página do anime (a imagem grande fica no #fundo) */
+#det { position: absolute; left: 0; top: 0; width: 960px; height: 450px; }
+#dposter { position: absolute; left: 30px; top: 6px; width: 140px; height: 210px; overflow: hidden;
+           border-radius: 10px; -webkit-border-radius: 10px; background: #282a35; }
+#dposter img { width: 140px; height: 210px; }
+#dinfo { position: absolute; left: 192px; top: 2px; width: 740px; }
+#dtit { font-size: 30px; font-weight: 700; height: 40px; line-height: 40px; white-space: nowrap; overflow: hidden; }
+#dmeta { font-size: 14px; color: #c9cbd4; height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; }
+#dmeta .nota { color: #b9ff56; font-weight: 500; }
+#dsin { font-size: 14px; line-height: 19px; color: #c9cbd4; height: 95px; overflow: hidden; margin-top: 6px; width: 620px; }
+#dbtns { margin-top: 12px; white-space: nowrap; }
+#dseas { position: absolute; left: 30px; top: 232px; width: 800px; height: 32px; white-space: nowrap; overflow: hidden; }
+#deps { position: absolute; left: 30px; top: 272px; width: 880px; }
+.row.ep { position: relative; height: 32px; line-height: 32px; font-size: 16px; padding-right: 120px; margin-bottom: 3px; }
+.row.ep .en { display: inline-block; width: 64px; color: #b9ff56; font-weight: 500; }
+.row.ep.cur .en { color: #14150f; }
+.row.ep .au { color: #8a8c9a; font-size: 13px; }
+.row.ep.cur .au { color: #3a3f2a; }
+.row.ep .ok { position: absolute; right: 12px; top: 0; color: #b9ff56; font-size: 13px; }
+.row.ep.cur .ok { color: #14150f; }
+.row.ep .pg { position: absolute; right: 12px; top: 13px; width: 90px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 3px; }
+.row.ep .pg i { display: block; height: 5px; background: #b9ff56; border-radius: 3px; }
+.row.ep.cur .pg { background: rgba(0,0,0,0.2); }
+.row.ep.cur .pg i { background: #14150f; }
+.more { position: absolute; right: 0; top: -30px; font-size: 13px; color: #7d7f8d; }
+
+/* Buscar */
+#bq { position: absolute; left: 30px; top: 4px; width: 280px; height: 40px; line-height: 40px; padding: 0 12px;
+      background: #282a35; border: 2px solid #3a3c49; border-radius: 8px; -webkit-border-radius: 8px; font-size: 21px; white-space: nowrap; overflow: hidden; }
+#bq .caret { color: #b9ff56; }
+#kb { position: absolute; left: 30px; top: 58px; width: 310px; }
+.key { display: inline-block; width: 42px; height: 40px; line-height: 40px; margin: 0 5px 6px 0; text-align: center;
+       font-size: 17px; font-weight: 500; background: #282a35; border-radius: 6px; -webkit-border-radius: 6px; color: #d7d8df; }
+.key.wide { width: 89px; font-size: 14px; }
+.key.cur { background: #b9ff56; color: #14150f; }
+#bmsg { position: absolute; left: 360px; top: 4px; width: 570px; height: 40px; line-height: 40px; font-size: 15px; color: #9b9dac; }
+#bres { position: absolute; left: 360px; top: 46px; width: 580px; height: 404px; overflow: hidden; }
+
+/* Canais: categorias à esquerda, canais à direita */
+#cats  { position: absolute; left: 30px;  top: 4px; width: 255px; height: 440px; }
+#chans { position: absolute; left: 300px; top: 4px; width: 630px; height: 440px; }
+.row { position: relative; height: 34px; line-height: 34px; font-size: 17px; padding: 0 10px; margin-bottom: 4px;
+       white-space: nowrap; overflow: hidden; border-radius: 8px; -webkit-border-radius: 8px; color: #d7d8df; }
+#cats .row { font-size: 15px; font-weight: 500; color: #9b9dac; }
+.row .num { display: inline-block; width: 40px; color: #7d7f8d; font-size: 15px; }
+.row .lg { display: inline-block; width: 50px; height: 28px; margin-right: 12px; vertical-align: middle; text-align: center; line-height: 28px;
+           background: #2a2c37; border-radius: 6px; -webkit-border-radius: 6px; }
+.row .lg img { max-width: 44px; max-height: 24px; vertical-align: middle; }
+.row .fav { color: #fde047; }
+.row .q { top: 9px; right: 10px; }
+#cats .row.sel { background: #282a35; color: #f5f5f7; border-left: 3px solid #b9ff56; }
+.row.cur, #cats .row.cur { background: #b9ff56; color: #14150f; }
+.row.cur .num { color: #3a3f2a; }
+.row.cur .lg { background: #f5f5f7; }
+.row.playing { color: #b9ff56; }
+.row.cur.playing { color: #14150f; }
+.row.off { color: #666; }
+
+/* Vídeo: faixa de informação embaixo, número digitado e avisos */
+#banner { position: absolute; left: 0; top: 400px; width: 960px; height: 140px; display: none;
+  background: -webkit-gradient(linear, 0 0, 0 100%, from(rgba(16,17,23,0)), color-stop(0.35, rgba(16,17,23,0.82)), to(rgba(16,17,23,0.96)));
+  background: -webkit-linear-gradient(top, rgba(16,17,23,0), rgba(16,17,23,0.82) 35%, rgba(16,17,23,0.96)); }
+#bannerLogo { position: absolute; left: 30px; top: 52px; width: 96px; height: 58px; line-height: 58px; text-align: center;
+              background: #2a2c37; border-radius: 10px; -webkit-border-radius: 10px; display: none; }
+#bannerLogo img { max-width: 80px; max-height: 46px; vertical-align: middle; }
+#bannerTxt { position: absolute; left: 30px; top: 50px; width: 760px; white-space: nowrap; overflow: hidden; }
+#banner.comLogo #bannerTxt { left: 142px; width: 650px; }
+#bannerNum { color: #b9ff56; font-weight: 700; margin-right: 12px; }
+#bannerName { font-size: 26px; font-weight: 500; height: 34px; line-height: 34px; }
+#bannerLine { font-size: 15px; color: #c9cbd4; height: 24px; line-height: 24px; }
+#bannerState .q { position: static; display: inline-block; margin-right: 8px; vertical-align: 1px; }
+#bannerClock { position: absolute; right: 30px; top: 54px; font-size: 22px; font-weight: 500; color: #f5f5f7; }
+#bannerBar { position: absolute; left: 30px; top: 120px; width: 900px; height: 4px; background: rgba(255,255,255,0.18); display: none; }
+#bannerBar i { display: block; height: 4px; background: #b9ff56; }
+#numEntry { position: absolute; right: 40px; top: 30px; font-size: 48px; font-weight: 700;
+            color: #14150f; background: #b9ff56; padding: 2px 20px; border-radius: 10px; -webkit-border-radius: 10px; display: none; }
+#status { position: absolute; left: 180px; top: 226px; width: 560px; padding: 18px 20px; font-size: 19px; line-height: 26px;
+          text-align: center; background: rgba(32,33,43,0.96); border-top: 3px solid #b9ff56; border-radius: 10px; -webkit-border-radius: 10px; display: none; }
+
+/* Volume (quando o app mesmo controla) */
+#vol { position: absolute; right: 30px; top: 30px; width: 260px; height: 44px; line-height: 44px; padding: 0 16px; display: none;
+       background: rgba(32,33,43,0.95); border-radius: 22px; -webkit-border-radius: 22px; white-space: nowrap; }
+#volIco { display: inline-block; width: 40px; font-size: 15px; font-weight: 500; color: #b9ff56; vertical-align: middle; }
+#volBar { display: inline-block; width: 170px; height: 6px; line-height: 6px; vertical-align: middle; background: rgba(255,255,255,0.18);
+          border-radius: 3px; -webkit-border-radius: 3px; }
+#volBar i { display: block; height: 6px; background: #b9ff56; border-radius: 3px; -webkit-border-radius: 3px; }
+#volNum { display: inline-block; width: 50px; text-align: right; font-size: 18px; font-weight: 500; vertical-align: middle; }
+
+/* Guia (EPG) no banner do canal: o banner cresce para cima e o guia fica embaixo do nome */
+#banner.comGuia { top: 320px; height: 220px; }
+#guia { position: absolute; left: 30px; top: 124px; width: 900px; display: none; }
+#banner.comLogo #guia { left: 142px; width: 788px; }
+#banner.comGuia #guia { display: block; }
+#guiaAgora { font-size: 18px; font-weight: 500; color: #f5f5f7; height: 26px; line-height: 26px; white-space: nowrap; overflow: hidden; }
+#guiaAgora .hora { color: #b9ff56; margin-right: 10px; }
+#guiaAgora .falta { float: right; margin-left: 16px; font-size: 15px; color: #9b9dac; font-weight: 400; }
+#guiaBarra { height: 4px; margin: 6px 0 8px; background: rgba(255,255,255,0.18); border-radius: 2px; -webkit-border-radius: 2px; }
+#guiaBarra i { display: block; height: 4px; background: #b9ff56; border-radius: 2px; -webkit-border-radius: 2px; }
+#guiaDepois { font-size: 15px; color: #c9cbd4; height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; }
+#guiaDepois b { color: #9b9dac; font-weight: 500; }
