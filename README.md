@@ -56,14 +56,16 @@ canais param. Ele e a TV precisam estar **na mesma rede**, no mesmo roteador, po
 
 Onde rodar a ponte:
 
-| | Ponte no PC com Windows | Ponte num aparelho sempre ligado |
-|---|---|---|
-| Exemplos | o PC de casa | notebook velho, Raspberry Pi, servidor (com Linux) |
-| Para assistir | o PC precisa estar ligado e com a ponte aberta | só abrir o app na TV; o PC pode ficar desligado |
-| Montar | mais simples: o passo a passo abaixo | o passo a passo abaixo e depois [Ponte num aparelho sempre ligado](#ponte-num-aparelho-sempre-ligado-recomendado) |
+| | Ponte no PC com Windows | Ponte num celular Android | Ponte num computador sempre ligado |
+|---|---|---|---|
+| Exemplos | o PC de casa | um celular velho, parado na tomada | notebook velho, Raspberry Pi, servidor (com Linux) |
+| Para assistir | o PC precisa estar ligado e com a ponte aberta | só abrir o app na TV; o PC pode ficar desligado | só abrir o app na TV; o PC pode ficar desligado |
+| Montar | mais simples: o passo a passo abaixo | o passo a passo abaixo e depois [Ponte num celular Android](#ponte-num-celular-android) | o passo a passo abaixo e depois [Ponte num computador sempre ligado](#ponte-num-computador-sempre-ligado) |
 
-**O ideal é um aparelho sempre ligado.** Se você não tem um, comece pelo PC com Windows: dá para
-mudar depois sem perder nada.
+**O ideal é um aparelho sempre ligado**, e um celular Android que você não usa mais serve bem: gasta
+pouca energia e não faz barulho. Se você não tem um, comece pelo PC com Windows: dá para mudar
+depois sem perder nada. Mesmo com a ponte em outro aparelho, o PC com Windows continua sendo usado
+para **instalar** o app na TV.
 
 O app na TV guarda o **IP do aparelho da ponte**. Se o IP mudar, é preciso instalar o app de novo;
 veja [Dicas para o Windows](#dicas-para-o-windows).
@@ -264,7 +266,94 @@ Na primeira vez, a ponte cria o `config.json` sozinha. Normalmente não é preci
 
 Mudou o `config.json`? Feche e abra a ponte e instale o app na TV de novo.
 
-## Ponte num aparelho sempre ligado (recomendado)
+## Ponte num celular Android
+
+O celular fica ligado na tomada, no mesmo Wi-Fi da TV, e faz a ponte no lugar do PC. Serve quase
+qualquer Android 7 ou mais novo, inclusive um celular velho (foi pensado num Moto G22). **iPhone não
+serve:** o iOS não deixa um programa ficar rodando em segundo plano.
+
+O vídeo entra e sai pelo Wi-Fi do celular. Se a TV e o roteador tiverem Wi-Fi de 5 GHz, prefira
+essa rede.
+
+### 1. Instalar o Termux
+
+O Termux é um app gratuito que roda programas de Linux no Android.
+
+1. No celular, instale a loja **[F-Droid](https://f-droid.org)** (baixe o arquivo no site e permita a
+   instalação quando o Android perguntar).
+2. No F-Droid, instale o **Termux** e o **Termux:Boot**. Não use o Termux da Play Store: aquela versão
+   está abandonada e não funciona direito.
+3. Abra o **Termux:Boot** uma vez e feche. Isso basta para ele ligar a ponte quando o celular reiniciar.
+
+### 2. Deixar o Android não fechar a ponte
+
+O Android fecha apps em segundo plano para economizar bateria. Para a ponte continuar ligada:
+
+- Em **Configurações → Apps → Termux → Bateria**, escolha **Sem restrições** (em alguns celulares o
+  nome é "Não otimizar"). Faça o mesmo com o **Termux:Boot**.
+- **Proteger a bateria:** o celular vai ficar na tomada o tempo todo. Se ele tiver uma opção para
+  parar a carga antes de 100% (por exemplo "Proteger bateria" nos Samsung, ou algo parecido nas
+  configurações de **Bateria**), ligue. Isso ajuda a bateria a não estufar com o tempo.
+
+### 3. Instalar a ponte
+
+Abra o Termux, cole este comando e dê Enter:
+
+```
+curl -fsSL https://raw.githubusercontent.com/AlexandreDutra-Dev/LumenTV-Orsay/main/celular/instalar-ponte.sh | bash
+```
+
+Ele instala o Node.js, baixa a ponte deste projeto, baixa a lista de canais do
+[Lista IPTV](https://github.com/Lu-a-png/Lista-IPTV) e liga a ponte. Leva alguns minutos na primeira
+vez; se ele perguntar alguma coisa, responda com Enter. No fim aparece **"Ponte ligada"** e o endereço
+da ponte, por exemplo `http://192.168.0.80:8090`.
+
+Se em vez do número aparecer `IP-DO-CELULAR`, veja o IP no celular em **Configurações → Wi-Fi →**
+toque na rede conectada (às vezes em **Avançado**) → **Endereço IP**.
+
+### 4. Fixar o IP do celular
+
+O app da TV guarda o endereço da ponte. Se o roteador der outro IP ao celular (por exemplo depois de
+faltar luz), a TV para de achar a ponte. Para evitar, reserve um IP fixo para o celular nas
+configurações do roteador (procure por "reserva de DHCP" ou "IP fixo").
+
+No celular, deixe também o Wi-Fi **com o endereço do aparelho, não um aleatório**: em Configurações →
+Wi-Fi → rede conectada → **Privacidade** (ou "Tipo de endereço MAC"), escolha **MAC do aparelho** /
+"Usar MAC do telefone". Com o endereço aleatório, a reserva no roteador pode não funcionar.
+
+### 5. Instalar o app na TV apontando para o celular
+
+No PC com Windows (passos 1 e 2 da instalação, se ainda não fez):
+
+1. Abra o `config.json` da pasta do projeto no Bloco de Notas e coloque o endereço do celular em
+   `ponte`, por exemplo `"ponte": "http://192.168.0.80:8090"`. Se ainda não existe `config.json`,
+   abra o `LIGAR-SERVIDOR.bat` uma vez que ele cria.
+2. Abra o `LIGAR-SERVIDOR.bat` e instale o app na TV ([passo 5](#5-instalar-o-app-na-tv), Opção A ou B).
+3. Pronto: feche a janela do PC. Daí em diante a TV usa a ponte do celular, e o PC só é preciso para
+   instalar ou atualizar o app.
+
+O PC não precisa de lista de canais para isso: a lista que vale é a do celular.
+
+### Comandos no Termux
+
+| Comando | O que faz |
+|---|---|
+| `ponte-tv` | Liga a ponte (se já estiver ligada, só mostra o endereço) |
+| `ponte-tv status` | Diz se a ponte está ligada e mostra o endereço |
+| `ponte-tv parar` | Desliga a ponte |
+| `ponte-tv log` | Mostra as últimas linhas do registro (para ver erros) |
+| `ponte-tv atualizar` | Baixa a lista de canais agora |
+
+- **A lista se atualiza sozinha** quando a ponte liga e depois uma vez por dia. Se o download falhar
+  ou vier um arquivo que não é lista, a ponte mantém a lista que já tinha.
+- **Usar outra lista:** troque o endereço no arquivo `~/ponte-tv/lista-url.txt` (por exemplo com
+  `nano ~/ponte-tv/lista-url.txt`) e rode `ponte-tv atualizar`. Para não atualizar sozinho, apague a
+  linha do endereço; aí a lista fica em `~/ponte-tv/canais.m3u`.
+- **Atualizar a ponte:** rode de novo o comando de instalação. A lista e as configurações são mantidas.
+- **Se o celular reiniciar,** o Termux:Boot liga a ponte sozinho quando o celular termina de ligar
+  (em alguns celulares, só depois de desbloquear a tela pela primeira vez). Confira com `ponte-tv status`.
+
+## Ponte num computador sempre ligado
 
 Para não depender do PC ligado, rode a ponte num computador com Linux que fica sempre ligado, como
 um notebook velho, um Raspberry Pi ou um servidor:
@@ -324,6 +413,7 @@ Daí em diante, o PC só precisa ser ligado para instalar ou atualizar o app na 
 | `app-tv/` | O app que vai para a TV (HTML, CSS e JavaScript para o navegador antigo da TV) |
 | `logos-canais.json` | Logos para canais que não têm `tvg-logo` na lista |
 | `exemplos/` | Exemplo de `config.json` e do serviço para a ponte sempre ligada no Linux |
+| `celular/` | Instalação e comando `ponte-tv` para a ponte num celular Android (Termux) |
 
 A ponte cria sozinha o `config.json`, as pastas `pendrive\` e `logos-cache\` e os arquivos `guia-cache.json`,
 `codecs-canais.json` e `medidas-canais.json`. A lista `.m3u` não vem no projeto: ela é baixada do

@@ -39,7 +39,10 @@ function loadConfig() {
 // com IP 172.x ou 192.168.56.x que a TV não alcança: essas ficam por último.
 function lanIp() {
   if (process.env.IP_TV) return process.env.IP_TV.trim();
-  const nets = os.networkInterfaces(), cands = [];
+  // No Android (Termux) a lista de placas de rede é bloqueada: aí fica sem o IP (ver "base" abaixo)
+  let nets = {};
+  try { nets = os.networkInterfaces(); } catch (e) { /* Android 11+ */ }
+  const cands = [];
   for (const name of Object.keys(nets)) {
     for (const n of nets[name] || []) {
       if (n.family !== 'IPv4' && n.family !== 4) continue;
@@ -801,7 +804,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
 const server = http.createServer(async (req, res) => {
   const cfg = loadConfig();
   const ip = lanIp();
-  const base = process.env.PONTE_BASE || 'http://' + ip + (cfg.porta === 80 ? '' : ':' + cfg.porta);
+  // Endereço da ponte nos links que voltam para a TV: o mesmo que a TV usou para chegar aqui
+  // (serve também no celular, onde não dá para descobrir o próprio IP)
+  const host = /^[\w.\-]+(:\d+)?$/.test(req.headers.host || '') ? req.headers.host : '';
+  const base = process.env.PONTE_BASE || 'http://' + (host || ip + (cfg.porta === 80 ? '' : ':' + cfg.porta));
   const url = new URL(req.url, 'http://x');
   const p = decodeURIComponent(url.pathname);
   const alvo = p.startsWith('/live') ? (url.searchParams.get('u') || '').replace(/^https?:\/\/([^/]+)\/(?:live\/)?(?:[^/]+\/[^/]+\/(\d+))?.*$/, '$1 $2') : '';
@@ -939,12 +945,12 @@ server.listen(cfg0.porta, () => {
   const ip = lanIp();
   ligarGuia(); // com uma lista de canais, o guia já começa a ser montado (leva uns minutos na 1ª vez)
   console.log('Servidor da TV ligado.');
-  console.log('  IP deste PC para colocar na TV:  ' + ip);
+  if (ip !== '127.0.0.1') console.log('  IP deste PC para colocar na TV:  ' + ip);
   console.log('  Prévia no navegador:             http://localhost' + (cfg0.porta === 80 ? '' : ':' + cfg0.porta) + '/app/');
   const n = carregarLista().items.length;
   console.log(n ? '  Lista de canais:                 ' + n + ' canais' : '  ATENÇÃO: nenhuma lista .m3u nesta pasta. Coloque a sua lista aqui com o nome canais.m3u.');
   // Pacote para instalar por pendrive: pasta "pendrive\userwidget" (copie a pasta userwidget para o pendrive)
-  if (!process.env.PONTE_BASE) {
+  if (!process.env.PONTE_BASE && !process.env.SO_PONTE) {
     try {
       const dir = path.join(ROOT, 'pendrive', 'userwidget');
       fs.mkdirSync(dir, { recursive: true });
@@ -953,5 +959,5 @@ server.listen(cfg0.porta, () => {
       console.log('  Para instalar por pendrive:      copie a pasta  pendrive\\userwidget  para o pendrive');
     } catch (e) { console.log('  (não consegui gerar o pacote do pendrive: ' + e.message + ')'); }
   }
-  console.log('Deixe esta janela aberta enquanto assiste na TV. Ctrl+C para desligar.');
+  if (!process.env.SO_PONTE) console.log('Deixe esta janela aberta enquanto assiste na TV. Ctrl+C para desligar.');
 });
